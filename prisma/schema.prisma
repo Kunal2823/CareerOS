@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  profile        Profile?
+  evidence       Evidence[]
+  projects       Project[]
+  savedJobs      SavedJob[]
+  applications   Application[]
+  snapshots      Snapshot[]
+  resumeVersions ResumeVersion[]
+}
+
+model Profile {
+  userId      String   @id
+  displayName String   @default("")
+  headline    String?
+  education   String?
+  targetRole  String?
+  weeklyHours Int?
+  resumeText  String?
+  onboardedAt DateTime?
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Append-only. Edits append a record with `supersedes`; deletes append a tombstone.
+model Evidence {
+  userId       String
+  id           String
+  skillId      String
+  type         String
+  strength     Float
+  verification String
+  occurredAt   String
+  source       String
+  supersedes   String?
+  isTombstone  Boolean  @default(false)
+  title        String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  url         String?
+  skillIds    String[]
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SavedJob {
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([userId])
+}
+
+model Application {
+  id         String   @id @default(cuid())
+  userId     String
+  jobId      String
+  stage      String
+  notes      String   @default("")
+  reminderAt String?
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId])
+}
+
+model Snapshot {
+  id            String @id @default(cuid())
+  userId        String
+  at            String
+  cis           Int
+  engineVersion String
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ResumeVersion {
+  id        String   @id @default(cuid())
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Sample listings, fictional companies. Not live.
+model SampleJob {
+  id           String @id
+  title        String
+  company      String
+  location     String
+  remote       Boolean
+  level        String
+  postedAt     String
+  summary      String
+  requirements Json
+}
+
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+}
