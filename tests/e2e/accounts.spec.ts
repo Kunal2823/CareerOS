@@ -34,7 +34,7 @@ test("register, onboard, add evidence, complete action, persist, export, delete"
     expect(axe.violations.map((v) => `${p} ${v.id}`)).toEqual([]);
   }
   await page.goto("/app");
-  const score = page.locator("p.text-6xl").first();
+  const score = page.getByTestId("readiness");
   const start = await score.innerText();
 
   await page.goto("/app/skills");

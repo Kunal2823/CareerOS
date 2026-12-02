@@ -52,6 +52,47 @@ export function navFor(mode: "demo" | "account"): NavItem[] {
   return NAV.filter((n) => (!n.only || n.only === mode) && READY_SLUGS.includes(n.slug));
 }
 
+export interface NavGroup {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  /** Page slugs in this group. The first one is where the group link goes. */
+  slugs: readonly string[];
+  /** Advanced groups are collapsed in the sidebar. */
+  advanced?: boolean;
+}
+
+/**
+ * The five primary destinations plus Advanced. Every page in NAV belongs to exactly one group.
+ * Routes are unchanged: a group only decides where a page appears in the menus.
+ */
+export const GROUPS: readonly NavGroup[] = [
+  { id: "home", label: "Home", icon: LayoutDashboard, slugs: [""] },
+  { id: "proof", label: "My proof", icon: Layers, slugs: ["skills", "projects", "resume", "profile"] },
+  { id: "goal", label: "My goal", icon: Target, slugs: ["gaps"] },
+  { id: "plan", label: "Plan", icon: ListChecks, slugs: ["next", "roadmap", "applications", "jobs"] },
+  { id: "nova", label: "Ask NOVA", icon: MessageSquare, slugs: ["nova"] },
+  { id: "advanced", label: "Advanced", icon: Gauge, slugs: ["scores", "what-if", "insights", "checks", "settings"], advanced: true },
+];
+
+export interface ResolvedGroup extends NavGroup {
+  /** Pages of this group available in the current mode, in group order. */
+  pages: NavItem[];
+}
+
+/** Groups for a mode, with only the pages that exist in that mode. Empty groups are dropped. */
+export function groupsFor(mode: "demo" | "account"): ResolvedGroup[] {
+  const available = navFor(mode);
+  return GROUPS.map((g) => ({
+    ...g,
+    pages: g.slugs.map((s) => available.find((n) => n.slug === s)).filter((n): n is NavItem => Boolean(n)),
+  })).filter((g) => g.pages.length > 0);
+}
+
+export function groupOf(mode: "demo" | "account", slug: string): ResolvedGroup | undefined {
+  return groupsFor(mode).find((g) => g.pages.some((p) => p.slug === slug));
+}
+
 export function isSection(mode: "demo" | "account", slug: string): boolean {
   return navFor(mode).some((n) => n.slug === slug);
 }

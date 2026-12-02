@@ -54,7 +54,7 @@ test("footer links privacy and terms; health and robots", async ({ page, request
 
 test("demo core loop: add evidence, complete action, reset", async ({ page }) => {
   await page.goto("/demo");
-  const score = page.locator("p.text-6xl").first();
+  const score = page.getByTestId("readiness");
   const start = await score.innerText();
 
   await page.goto("/demo/skills");
@@ -64,14 +64,14 @@ test("demo core loop: add evidence, complete action, reset", async ({ page }) =>
   await page.getByRole("button", { name: "Add evidence" }).last().click();
   await expect(page.getByText("Deployed WorkQueue to AWS", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Next action" }).first().click();
+  await page.getByRole("link", { name: "Plan" }).first().click();
   const title = await page.locator("article h3").first().innerText();
   const done = page.getByRole("button", { name: "Mark as done" });
   await done.dblclick();
   await expect(page.getByRole("heading", { name: "Completed" })).toBeVisible();
   await expect(page.locator("li", { hasText: title })).toHaveCount(1);
 
-  await page.getByRole("link", { name: "Overview" }).first().click();
+  await page.getByRole("link", { name: "Home" }).first().click();
   await expect(score).not.toHaveText(start);
   await page.getByRole("button", { name: "Reset Demo" }).click();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
@@ -98,12 +98,12 @@ test("command palette opens with Ctrl+K and routes a question to NOVA", async ({
 
 test("NOVA answers from engine output without changing data", async ({ page }) => {
   await page.goto("/demo");
-  const score = await page.locator("p.text-6xl").first().innerText();
-  await page.getByRole("link", { name: "NOVA assistant" }).first().click();
+  const score = await page.getByTestId("readiness").innerText();
+  await page.getByRole("link", { name: "Ask NOVA" }).first().click();
   await page.getByRole("button", { name: "What is my score?" }).click();
   await expect(page.getByRole("log")).toContainText(`${score.match(/\d+/)?.[0]} out of 1000`);
-  await page.getByRole("link", { name: "Overview" }).first().click();
-  await expect(page.locator("p.text-6xl").first()).toHaveText(score);
+  await page.getByRole("link", { name: "Home" }).first().click();
+  await expect(page.getByTestId("readiness")).toHaveText(score);
 });
 
 test("unknown pages return 404; /app needs a database and a session", async ({ page }) => {

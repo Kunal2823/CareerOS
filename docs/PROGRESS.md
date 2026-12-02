@@ -14,6 +14,27 @@ Results are from commands actually run. NOT RUN means not executed.
 - S7 NOVA, command palette, Insights: done. NOVA has 13 rule-based intents (score, gaps, next, why-not, role comparison, job fit, resume, weekly plan, what-if, staleness, verification, momentum, help), quotes engine output only and is read-only (unit tested: no NaN, state unchanged). Ctrl or Cmd plus K palette with keyboard navigation and ask-NOVA. Insights from stored snapshots only (fewer than 2 shows "No trend yet"). Playwright smoke suite 27 of 27 PASS without env vars.
 - S8 Quality and release: done. 44px touch targets under 768px, visible focus on every control including the onboarding role cards, reduced motion disables the number tween and transitions, axe wcag2a/aa clean on 22 public pages and 3 signed-in pages, no horizontal scroll at 375 or 1440 (checked by script), no AUTH_SECRET or database URL in `.next/static`, README, DEPLOY, LAUNCH_CHECKLIST.
 
+## Usability redesign
+Roadmap: docs/IMPROVEMENT_CHECKLIST.md (owner's list). One phase at a time.
+
+### Phase 1: navigation and Home (edited, not yet seen in a browser)
+- Sidebar is five destinations (Home, My proof, My goal, Plan, Ask NOVA) plus a collapsed Advanced section. Routes are unchanged. Each group shows a tab strip so the old pages stay one click away. `src/components/career/nav.ts` holds GROUPS; `AppShell.tsx` renders them.
+- Home (`views/Dashboard.tsx`): next step is the hero with one Start button, plain-language time and impact, runner-up, job readiness secondary, progress as one sentence. Subscores are under "See breakdown", the formula under "Why this score?". "stale" reads "Needs a refresh" on Home only.
+- `src/lib/career/plain.ts`: presentation wording only. Readiness bands are labels chosen for display, not engine output; confirm the thresholds in Phase 2.
+- Engine, formulas, ranking and the 0 to 1000 score are untouched.
+- Tests: new unit tests for groups and plain wording; e2e specs now use the Home, Plan and Ask NOVA links and `data-testid="readiness"`.
+- Brand rule found: `check:banned` bans any copy containing "unlock", so the checklist's "Unlocks later" label must be worded differently in Phase 5 (for example "Available later").
+
+| Check (Phase 1) | Result |
+|---|---|
+| `pnpm check:banned` | PASS |
+| `pnpm lint` | PASS |
+| `pnpm test` (no database) | PASS, 51 passed, 13 skipped by design |
+| `pnpm typecheck` | PASS for all changed files. In the editing sandbox only `src/server/repo.ts` errored, because the Prisma client could not be generated there (no network). Re-run locally. |
+| `pnpm build` | NOT RUN |
+| `pnpm test:e2e` | NOT RUN (browsers unavailable in the editing sandbox) |
+| Visual check, mobile layout, keyboard pass | NOT RUN |
+
 ## Final command results (2026-10-22)
 
 | Check | Result |
