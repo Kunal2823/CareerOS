@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 const Scene = dynamic(() => import("./CareerCoreScene"), { ssr: false, loading: () => <StaticCore /> });
 
@@ -28,16 +28,26 @@ function StaticCore() {
 }
 
 // If WebGL or the 3D chunk fails for any reason, show the flat drawing instead of nothing.
-class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
+class Guard extends Component<{ children: ReactNode }, { failed: boolean; reason: string }> {
+  state = { failed: false, reason: "" };
+  static getDerivedStateFromError(e: unknown) {
+    return { failed: true, reason: e instanceof Error ? e.message : String(e) };
   }
   componentDidCatch(e: unknown) {
     console.warn("CareerOS 3D hero fell back to the flat drawing:", e);
   }
   render() {
-    return this.state.failed ? <StaticCore /> : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="flex h-full w-full flex-col">
+        <div className="min-h-0 flex-1">
+          <StaticCore />
+        </div>
+        <p role="status" className="px-3 pb-3 text-xs text-muted">
+          3D could not start: {this.state.reason.slice(0, 160)}
+        </p>
+      </div>
+    );
   }
 }
 
@@ -46,13 +56,34 @@ const reducedNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").m
 
 export function Hero3D() {
   const reduced = useSyncExternalStore(subscribe, reducedNow, () => false);
+  const box = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState("3D status: loading...");
+
+  useEffect(() => {
+    const check = () => {
+      const has = !!box.current?.querySelector("canvas");
+      setStatus(has ? "" : "3D status: still loading, no 3D canvas yet");
+    };
+    const a = setTimeout(check, 2500);
+    const b = setTimeout(check, 8000);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
+
   return (
     <figure className="m-0">
-      <div className="border border-line bg-surface" style={{ aspectRatio: "1 / 1", maxHeight: 520, width: "100%" }}>
+      <div ref={box} className="border border-line bg-surface" style={{ aspectRatio: "1 / 1", maxHeight: 520, width: "100%" }}>
         <Guard>
           <Scene reducedMotion={reduced} />
         </Guard>
       </div>
+      {status ? (
+        <p role="status" className="mt-2 text-xs text-muted">
+          {status}
+        </p>
+      ) : null}
       <figcaption className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm text-muted sm:grid-cols-2">
         {LEGEND.map(([c, t]) => (
           <span key={t} className="flex items-center gap-2">

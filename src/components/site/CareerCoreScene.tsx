@@ -116,7 +116,7 @@ export default function CareerCoreScene({ reducedMotion }: { reducedMotion: bool
       camera={{ position: [0, 1.4, 9.2], fov: 42 }}
       dpr={[1, 1.75]}
       frameloop={reducedMotion ? "demand" : "always"}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      gl={{ antialias: true, alpha: true }}
       aria-hidden
     >
       <Rig animate={!reducedMotion} />
