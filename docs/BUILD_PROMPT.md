@@ -68,7 +68,7 @@ These come from the owner. They are requirements, not suggestions. `scripts/chec
 
 Next.js (current stable, App Router) with React and TypeScript (`strict`, `noUncheckedIndexedAccess`). Tailwind CSS. `lucide-react`. Zod. Prisma with PostgreSQL. Auth.js (`next-auth`) with the Credentials provider (email and password via `bcryptjs`, cost 12) and JWT sessions; pin the exact version that works with the installed Next.js and verify it by running. Vitest with `fast-check`. Playwright with `@axe-core/playwright`. Fonts: the `geist` package (Geist Sans and Geist Mono, self-hosted). `pnpm`; commit `pnpm-lock.yaml`; pin versions; `.env.example` with no secrets.
 
-Deliberately not used: Framer Motion, Recharts, any 3D library, any analytics or tracking script, any third-party runtime script. Charts are small custom SVG components (radar, bars, sparkline, evidence graph), each with a text or table equivalent.
+Deliberately not used: Framer Motion, Recharts, any 3D library except `three` and `@react-three/fiber` (allowed only for the landing hero in `src/components/site/Hero3D.tsx`, lazy loaded, with a static SVG fallback and no cursor or scroll effects), any analytics or tracking script, any third-party runtime script. Charts are small custom SVG components (radar, bars, sparkline, evidence graph), each with a text or table equivalent.
 
 `package.json` scripts: `dev`, `build` (`next build`), `vercel-build` (`prisma generate && next build`, no migration), `lint`, `typecheck`, `test`, `test:e2e`, `check:banned`, `verify` (lint, typecheck, test, check:banned, build), `db:migrate` (`prisma migrate deploy`), `db:seed`, `prelaunch`.
 
@@ -231,7 +231,7 @@ An instrument panel for career decisions: dense, exact, calm. Quality bar is the
 - Radius: 6px on buttons, inputs and cards; 2px on tags. No pills, no circles on interactive controls.
 - Type: Geist Sans for text, Geist Mono with tabular numerals for every number. H1 clamp 40 to 72px, weight 600, tracking -0.03em, line-height 1.02. Body 16px, line-height 1.6, max width 68ch. Small caps labels in Geist Mono 12px with 0.06em tracking.
 - Layout: 12-column grid with deliberate asymmetry, 1px grid rules, generous vertical rhythm on an 8px scale. Vary density: sparse editorial sections next to dense data tables. Never a uniform grid of identical cards.
-- Motion: only 120ms colour and border transitions on hover and focus, and numeric tweening (under 300ms) when a recompute changes a figure. No scroll or cursor effects. Honour `prefers-reduced-motion` by disabling the tween.
+- Motion: the landing hero 3D scene may rotate on its own (frozen under `prefers-reduced-motion`); everywhere else only 120ms colour and border transitions on hover and focus, and numeric tweening (under 300ms) when a recompute changes a figure. No scroll or cursor effects. Honour `prefers-reduced-motion` by disabling the tween.
 
 ### 10.3 Landing page (concrete, no slogans)
 - **Header:** wordmark, links (How scoring works, Demo, Privacy), Sign in. Primary button "Create account".
