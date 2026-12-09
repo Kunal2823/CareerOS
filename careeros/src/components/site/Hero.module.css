@@ -1,0 +1,98 @@
+/* Hero-only motion. Scoped here so globals.css stays untouched.
+   Plays once on load. No scroll, pointer or observer logic. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rise {
+  animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.frame {
+  animation: wipe 1500ms cubic-bezier(0.65, 0, 0.15, 1) 450ms both;
+}
+
+.photo {
+  animation: settle 2800ms cubic-bezier(0.2, 0.6, 0.2, 1) 450ms both;
+}
+
+.tick {
+  animation: fade 700ms ease-out 1700ms both;
+}
+
+.steps {
+  animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 1500ms both;
+}
+
+.mark {
+  position: relative;
+  white-space: nowrap;
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.04em;
+  bottom: 0.02em;
+  height: 0.065em;
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: draw 900ms cubic-bezier(0.65, 0, 0.15, 1) 1150ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .frame,
+  .photo,
+  .tick,
+  .steps,
+  .mark::after {
+    animation: none;
+  }
+}
